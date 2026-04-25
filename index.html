@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iBarber — Gestión de reservas para barberías</title>
+  <meta name="description" content="Software de reservas y gestión para barberías. Elimina las citas perdidas, organiza tu agenda y hace crecer tu negocio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1a8c74;
+      --primary-dark: #136b59;
+      --primary-light: #e8f5f1;
+      --accent: #f97316;
+      --accent-dark: #ea6600;
+      --dark: #0f172a;
+      --dark-2: #1e293b;
+      --mid: #64748b;
+      --light: #f8fafc;
+      --border: #e2e8f0;
+      --white: #ffffff;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --shadow-lg: 0 16px 48px rgba(0,0,0,0.14);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--dark);
+      background: var(--white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── LANG TOGGLE ─── */
+    .lang-bar {
+      background: var(--dark);
+      padding: 8px 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-btn {
+      background: none;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.6);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.5px;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--white);
+    }
+    .lang-btn:hover:not(.active) {
+      border-color: rgba(255,255,255,0.6);
+      color: rgba(255,255,255,0.9);
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-icon svg { width: 20px; height: 20px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .logo-text { font-size: 20px; font-weight: 800; color: var(--dark); letter-spacing: -0.5px; }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-link {
+      text-decoration: none;
+      color: var(--mid);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover { color: var(--primary); background: var(--primary-light); }
+    .nav-cta {
+      background: var(--primary);
+      color: white !important;
+      padding: 9px 20px !important;
+      border-radius: 8px;
+      font-weight: 600 !important;
+    }
+    .nav-cta:hover { background: var(--primary-dark) !important; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 4px; }
+    .hamburger svg { width: 24px; height: 24px; stroke: var(--dark); stroke-width: 2; stroke-linecap: round; }
+
+    /* ─── HERO ─── */
+    .hero {
+      background: linear-gradient(135deg, #136b59 0%, var(--primary) 50%, #1faa8a 100%);
+      color: white;
+      padding: 96px 24px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
+      top: -150px; right: -150px;
+      border-radius: 50%;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(0,0,0,0.1) 0%, transparent 70%);
+      bottom: -100px; left: -100px;
+      border-radius: 50%;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(26,140,116,0.2);
+      border: 1px solid rgba(26,140,116,0.4);
+      color: #4dd6b8;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 28px;
+    }
+    .hero-badge-dot { width: 7px; height: 7px; background: #4dd6b8; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 68px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      max-width: 820px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero h1 .highlight { color: var(--accent); }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: rgba(255,255,255,0.7);
+      max-width: 580px;
+      margin: 0 auto 48px;
+      line-height: 1.7;
+    }
+    .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      padding: 16px 36px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(249,115,22,0.4); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      padding: 16px 32px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.4); }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 72px;
+      padding-top: 48px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      flex-wrap: wrap;
+    }
+    .stat-item { text-align: center; }
+    .stat-num { font-size: 36px; font-weight: 900; color: var(--accent); line-height: 1; }
+    .stat-label { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+
+    /* ─── SECTION BASE ─── */
+    section { padding: 96px 24px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 17px;
+      color: var(--mid);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+    .text-center { text-align: center; }
+    .section-sub.center { margin: 0 auto; }
+
+    /* ─── PROBLEM ─── */
+    .problem { background: var(--light); }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .problem-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      position: relative;
+      transition: all 0.3s;
+    }
+    .problem-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .problem-icon {
+      width: 52px; height: 52px;
+      background: #fff3ee;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+    .problem-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .problem-card p { font-size: 15px; color: var(--mid); line-height: 1.65; }
+    .problem-card .cost {
+      margin-top: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ef4444;
+      background: #fee2e2;
+      padding: 6px 12px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    /* ─── FEATURES ─── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+      margin-top: 56px;
+    }
+    .feature-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 56px; height: 56px;
+      background: var(--primary-light);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+      font-size: 26px;
+    }
+    .feature-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+    .feature-card p { font-size: 15px; color: var(--mid); line-height: 1.65; }
+    .feature-list { margin-top: 16px; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .feature-list li {
+      font-size: 14px;
+      color: var(--mid);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .feature-list li::before { content: '✓'; color: var(--primary); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+    /* ─── HOW IT WORKS ─── */
+    .howitworks { background: var(--light); }
+    .steps { display: flex; gap: 0; margin-top: 56px; position: relative; flex-wrap: wrap; }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 32px; left: 10%; right: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      z-index: 0;
+    }
+    .step {
+      flex: 1;
+      min-width: 200px;
+      text-align: center;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .step-num {
+      width: 64px; height: 64px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 auto 24px;
+      border: 4px solid white;
+      box-shadow: 0 4px 16px rgba(26,140,116,0.3);
+    }
+    .step:last-child .step-num { background: var(--accent); box-shadow: 0 4px 16px rgba(249,115,22,0.3); }
+    .step h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .step p { font-size: 14px; color: var(--mid); line-height: 1.6; }
+
+    /* ─── PRICING ─── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+      margin-top: 56px;
+      align-items: start;
+    }
+    .pricing-card {
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      transition: all 0.3s;
+      position: relative;
+      background: white;
+    }
+    .pricing-card.featured {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(26,140,116,0.08), var(--shadow-lg);
+      transform: scale(1.03);
+    }
+    .pricing-badge {
+      position: absolute;
+      top: -14px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: white;
+      padding: 5px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .pricing-name { font-size: 14px; font-weight: 600; color: var(--mid); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .pricing-price { font-size: 52px; font-weight: 900; color: var(--dark); line-height: 1; letter-spacing: -2px; }
+    .pricing-price span { font-size: 20px; font-weight: 500; color: var(--mid); letter-spacing: 0; }
+    .pricing-desc { font-size: 14px; color: var(--mid); margin: 12px 0 28px; line-height: 1.5; }
+    .pricing-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .pricing-features li {
+      font-size: 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .pricing-features li .check { color: var(--primary); font-weight: 700; flex-shrink: 0; }
+    .pricing-features li .cross { color: #cbd5e1; font-weight: 700; flex-shrink: 0; }
+    .pricing-features li.muted { color: var(--mid); }
+    .btn-plan {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      border: none;
+      transition: all 0.2s;
+      text-align: center;
+      display: block;
+      text-decoration: none;
+    }
+    .btn-plan.outline {
+      border: 2px solid var(--border);
+      background: white;
+      color: var(--dark);
+    }
+    .btn-plan.outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-plan.filled {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-plan.filled:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(26,140,116,0.3); }
+    .addon-card {
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-top: 24px;
+      background: #fafbfc;
+      text-align: center;
+    }
+    .addon-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .addon-card p { font-size: 14px; color: var(--mid); margin-bottom: 16px; }
+    .addon-price { font-size: 28px; font-weight: 800; color: var(--accent); }
+    .addon-price span { font-size: 14px; font-weight: 500; color: var(--mid); }
+
+    /* ─── TESTIMONIALS ─── */
+    .testimonials { background: var(--primary); color: white; }
+    .testimonials .section-tag { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); }
+    .testimonials .section-title { color: white; }
+    .testimonials .section-sub { color: rgba(255,255,255,0.7); }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .testimonial-card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius);
+      padding: 32px;
+      backdrop-filter: blur(8px);
+    }
+    .testimonial-stars { color: var(--accent); font-size: 18px; margin-bottom: 16px; letter-spacing: 2px; }
+    .testimonial-text { font-size: 15px; color: rgba(255,255,255,0.85); line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .testimonial-avatar {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .testimonial-name { font-weight: 700; font-size: 15px; }
+    .testimonial-role { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+    /* ─── LEAD FORM ─── */
+    .lead-form-section { background: var(--light); }
+    .form-wrapper {
+      max-width: 640px;
+      margin: 56px auto 0;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px;
+      box-shadow: var(--shadow-lg);
+    }
+    .form-header { text-align: center; margin-bottom: 36px; }
+    .form-header h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+    .form-header p { color: var(--mid); font-size: 15px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-full { grid-column: 1 / -1; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--dark-2); }
+    .form-group input, .form-group select {
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: var(--dark);
+      background: var(--white);
+      transition: all 0.2s;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,140,116,0.1);
+    }
+    .form-group input::placeholder { color: #cbd5e1; }
+    .form-submit {
+      width: 100%;
+      padding: 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .form-submit:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,140,116,0.35); }
+    .form-note { text-align: center; font-size: 12px; color: var(--mid); margin-top: 14px; }
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+    }
+    .form-success-icon { font-size: 56px; margin-bottom: 16px; }
+    .form-success h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+    .form-success p { color: var(--mid); font-size: 15px; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.5);
+      padding: 48px 24px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .footer-brand .logo-text { color: white; }
+    .footer-brand p { margin-top: 8px; font-size: 14px; }
+    .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+    .footer-links a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--primary); }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 32px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: block; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 64px; left: 0; right: 0;
+        background: white;
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+        z-index: 99;
+        gap: 4px;
+      }
+      .hero { padding: 64px 24px 56px; }
+      .hero-stats { gap: 32px; }
+      .steps { flex-direction: column; gap: 32px; }
+      .steps::before { display: none; }
+      .step { padding: 0; }
+      .pricing-card.featured { transform: none; }
+      .form-wrapper { padding: 32px 24px; }
+      .form-grid { grid-template-columns: 1fr; }
+      section { padding: 72px 24px; }
+    }
+
+    /* ─── ANIMATIONS ─── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── HIDDEN LANG ─── */
+    .es-text, .en-text { display: none; }
+    body.lang-es .es-text { display: revert; }
+    body.lang-en .en-text { display: revert; }
+    body.lang-es .es-inline { display: inline; }
+    body.lang-en .en-inline { display: inline; }
+    .es-inline, .en-inline { display: none; }
+  </style>
+</head>
+<body class="lang-es">
+
+<!-- ─── LANG BAR ─── -->
+<div class="lang-bar">
+  <button class="lang-btn active" id="btn-es" onclick="setLang('es')">ES</button>
+  <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+</div>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+      </div>
+      <span class="logo-text">iBarber</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a href="#problema" class="nav-link es-text">Problema</a>
+      <a href="#problema" class="nav-link en-text">Problem</a>
+      <a href="#funciones" class="nav-link es-text">Funciones</a>
+      <a href="#funciones" class="nav-link en-text">Features</a>
+      <a href="#precios" class="nav-link es-text">Precios</a>
+      <a href="#precios" class="nav-link en-text">Pricing</a>
+      <a href="#contacto" class="nav-link nav-cta es-text">Prueba gratis</a>
+      <a href="#contacto" class="nav-link nav-cta en-text">Free trial</a>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()">
+      <svg viewBox="0 0 24 24" fill="none"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-badge">
+    <div class="hero-badge-dot"></div>
+    <span class="es-text">Software #1 para barberías en RD</span>
+    <span class="en-text">The #1 Barbershop Management Software</span>
+  </div>
+
+  <h1 class="es-text">
+    Llena tu agenda.<br/>
+    Elimina los <span class="highlight">no-shows.</span><br/>
+    Cobra sin caos.
+  </h1>
+  <h1 class="en-text">
+    Fill your schedule.<br/>
+    Eliminate <span class="highlight">no-shows.</span><br/>
+    Get paid without chaos.
+  </h1>
+
+  <p class="hero-sub es-text">
+    iBarber es el sistema de reservas y gestión para barberías que reduce citas perdidas, organiza tu agenda automáticamente y te libera del WhatsApp.
+  </p>
+  <p class="hero-sub en-text">
+    iBarber is the booking and management system for barbershops that reduces lost appointments, organizes your schedule automatically, and frees you from WhatsApp chaos.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#contacto" class="btn-primary">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M16 8h-6a2 2 0 0 0-2 2v6"/><path d="M8 14l4-4 4 4"/></svg>
+      <span class="es-text">Empezar gratis — 1 mes</span>
+      <span class="en-text">Start free — 1 month</span>
+    </a>
+    <a href="#funciones" class="btn-secondary">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4V8z" fill="currentColor"/></svg>
+      <span class="es-text">Ver cómo funciona</span>
+      <span class="en-text">See how it works</span>
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">30%</div>
+      <div class="stat-label es-text">Reducción de no-shows</div>
+      <div class="stat-label en-text">Reduction in no-shows</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">3h</div>
+      <div class="stat-label es-text">Ahorradas por semana</div>
+      <div class="stat-label en-text">Saved per week</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">$0</div>
+      <div class="stat-label es-text">Primer mes sin costo</div>
+      <div class="stat-label en-text">First month at no cost</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">5min</div>
+      <div class="stat-label es-text">Para configurar tu cuenta</div>
+      <div class="stat-label en-text">To set up your account</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROBLEM ─── -->
+<section class="problem" id="problema">
+  <div class="container">
+    <div class="text-center fade-in">
+      <div class="section-tag es-text">El problema</div>
+      <div class="section-tag en-text">The problem</div>
+      <h2 class="section-title es-text">¿Te suena familiar?</h2>
+      <h2 class="section-title en-text">Sound familiar?</h2>
+      <p class="section-sub center es-text">Cada semana, las barberías pierden tiempo y dinero por los mismos problemas de siempre.</p>
+      <p class="section-sub center en-text">Every week, barbershops lose time and money from the same recurring problems.</p>
+    </div>
+
+    <div class="problem-grid">
+      <div class="problem-card fade-in">
+        <div class="problem-icon">📵</div>
+        <h3 class="es-text">Caos en WhatsApp</h3>
+        <h3 class="en-text">WhatsApp chaos</h3>
+        <p class="es-text">Confirmar citas por WhatsApp es lento, se pierden mensajes, y terminas gestionando tu agenda desde el teléfono entre corte y corte.</p>
+        <p class="en-text">Confirming appointments via WhatsApp is slow, messages get lost, and you end up managing your schedule from your phone between cuts.</p>
+        <span class="cost es-text">⏰ +2h perdidas / semana</span>
+        <span class="cost en-text">⏰ +2h wasted / week</span>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">👻</div>
+        <h3 class="es-text">No-shows sin aviso</h3>
+        <h3 class="en-text">No-shows without notice</h3>
+        <p class="es-text">Reservan, no llegan, y tú te quedas con el hueco. Sin depósito ni confirmación automatizada, es dinero que se evapora.</p>
+        <p class="en-text">They book, they don't show up, and you're left with a gap. Without a deposit or automated confirmation, it's money that disappears.</p>
+        <span class="cost es-text">💸 $40–80 USD / semana</span>
+        <span class="cost en-text">💸 $40–80 USD / week</span>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">📋</div>
+        <h3 class="es-text">Agenda desorganizada</h3>
+        <h3 class="en-text">Disorganized schedule</h3>
+        <p class="es-text">Citas duplicadas, barberos sin saber qué sigue, clientes esperando sin información. La operación diaria depende de memoria.</p>
+        <p class="en-text">Duplicate bookings, barbers unsure what's next, clients waiting without information. Daily operations depend on memory.</p>
+        <span class="cost es-text">😤 Estrés diario constante</span>
+        <span class="cost en-text">😤 Constant daily stress</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURES ─── -->
+<section id="funciones">
+  <div class="container">
+    <div class="text-center fade-in">
+      <div class="section-tag es-text">Solución</div>
+      <div class="section-tag en-text">Solution</div>
+      <h2 class="section-title es-text">Todo lo que tu barbería necesita</h2>
+      <h2 class="section-title en-text">Everything your barbershop needs</h2>
+      <p class="section-sub center es-text">Una plataforma completa para que el dueño, los barberos y los clientes estén siempre sincronizados.</p>
+      <p class="section-sub center en-text">A complete platform so the owner, barbers, and clients are always in sync.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon">📅</div>
+        <h3 class="es-text">Reservas en tiempo real</h3>
+        <h3 class="en-text">Real-time booking</h3>
+        <p class="es-text">Tus clientes reservan desde su móvil en 30 segundos. La disponibilidad se actualiza al instante.</p>
+        <p class="en-text">Your clients book from their phone in 30 seconds. Availability updates instantly.</p>
+        <ul class="feature-list">
+          <li class="es-text">Selección de servicio y barbero</li>
+          <li class="en-text">Service and barber selection</li>
+          <li class="es-text">Horarios disponibles automáticos</li>
+          <li class="en-text">Automatic available time slots</li>
+          <li class="es-text">Perfil público de la barbería</li>
+          <li class="en-text">Public barbershop profile</li>
+        </ul>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">🔔</div>
+        <h3 class="es-text">Confirmaciones y recordatorios</h3>
+        <h3 class="en-text">Confirmations & reminders</h3>
+        <p class="es-text">Flujo de confirmación que reduce los no-shows hasta un 30%. El cliente confirma o cancela antes de la cita.</p>
+        <p class="en-text">Confirmation flow that reduces no-shows by up to 30%. The client confirms or cancels before the appointment.</p>
+        <ul class="feature-list">
+          <li class="es-text">Confirmación con 24h de anticipación</li>
+          <li class="en-text">Confirmation 24h in advance</li>
+          <li class="es-text">Lista de espera automática</li>
+          <li class="en-text">Automatic waitlist</li>
+          <li class="es-text">Seguimiento de riesgo de no-show</li>
+          <li class="en-text">No-show risk tracking</li>
+        </ul>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">📊</div>
+        <h3 class="es-text">Dashboard del dueño</h3>
+        <h3 class="en-text">Owner dashboard</h3>
+        <p class="es-text">Ve en un vistazo cuánto generaste, quién trabaja hoy, y qué citas vienen. Gestión completa desde el móvil.</p>
+        <p class="en-text">See at a glance how much you made, who's working today, and what appointments are coming. Full management from mobile.</p>
+        <ul class="feature-list">
+          <li class="es-text">Métricas de ingresos y ocupación</li>
+          <li class="en-text">Revenue and occupancy metrics</li>
+          <li class="es-text">Gestión de barberos y servicios</li>
+          <li class="en-text">Barber and service management</li>
+          <li class="es-text">Historial de clientes</li>
+          <li class="en-text">Client history</li>
+        </ul>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">💳</div>
+        <h3 class="es-text">Módulo de pagos (Add-on)</h3>
+        <h3 class="en-text">Payment module (Add-on)</h3>
+        <p class="es-text">Cobra depósitos para asegurar la cita. Reduce cancelaciones de último minuto de forma drástica.</p>
+        <p class="en-text">Charge deposits to secure the appointment. Drastically reduces last-minute cancellations.</p>
+        <ul class="feature-list">
+          <li class="es-text">Depósito obligatorio configurable</li>
+          <li class="en-text">Configurable mandatory deposit</li>
+          <li class="es-text">Pagos por app integrados</li>
+          <li class="en-text">Integrated in-app payments</li>
+          <li class="es-text">Reportes de cobro automáticos</li>
+          <li class="en-text">Automatic billing reports</li>
+        </ul>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">✂️</div>
+        <h3 class="es-text">App del barbero</h3>
+        <h3 class="en-text">Barber app</h3>
+        <p class="es-text">Cada barbero ve solo sus citas del día. Sin confusiones, sin depender del jefe para saber qué sigue.</p>
+        <p class="en-text">Each barber sees only their day's appointments. No confusion, no depending on the boss to know what's next.</p>
+        <ul class="feature-list">
+          <li class="es-text">Agenda personal del barbero</li>
+          <li class="en-text">Barber's personal schedule</li>
+          <li class="es-text">Perfil individual y servicios</li>
+          <li class="en-text">Individual profile and services</li>
+          <li class="es-text">Vista de clientes asignados</li>
+          <li class="en-text">View of assigned clients</li>
+        </ul>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">⭐</div>
+        <h3 class="es-text">Perfil público y reseñas</h3>
+        <h3 class="en-text">Public profile & reviews</h3>
+        <p class="es-text">Tu barbería con presencia digital profesional. Muestra servicios, precios, fotos y reseñas reales de clientes.</p>
+        <p class="en-text">Your barbershop with a professional digital presence. Display services, prices, photos, and real client reviews.</p>
+        <ul class="feature-list">
+          <li class="es-text">Página pública compartible</li>
+          <li class="en-text">Shareable public page</li>
+          <li class="es-text">Catálogo de servicios con precios</li>
+          <li class="en-text">Service catalog with prices</li>
+          <li class="es-text">Sistema de valoraciones</li>
+          <li class="en-text">Rating system</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="howitworks" id="como-funciona">
+  <div class="container">
+    <div class="text-center fade-in">
+      <div class="section-tag es-text">Proceso</div>
+      <div class="section-tag en-text">Process</div>
+      <h2 class="section-title es-text">En marcha en 5 minutos</h2>
+      <h2 class="section-title en-text">Up and running in 5 minutes</h2>
+      <p class="section-sub center es-text">Sin contratos, sin instalaciones complicadas, sin curva de aprendizaje.</p>
+      <p class="section-sub center en-text">No contracts, no complicated setups, no learning curve.</p>
+    </div>
+
+    <div class="steps fade-in">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3 class="es-text">Registra tu barbería</h3>
+        <h3 class="en-text">Register your barbershop</h3>
+        <p class="es-text">Crea tu cuenta, añade tus barberos, servicios y horarios. Menos de 5 minutos en total.</p>
+        <p class="en-text">Create your account, add your barbers, services, and hours. Less than 5 minutes total.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3 class="es-text">Comparte tu enlace</h3>
+        <h3 class="en-text">Share your link</h3>
+        <p class="es-text">Obtén tu página pública personalizada y compártela en Instagram, WhatsApp y donde quieras.</p>
+        <p class="en-text">Get your personalized public page and share it on Instagram, WhatsApp, and wherever you want.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3 class="es-text">Gestiona y crece</h3>
+        <h3 class="en-text">Manage and grow</h3>
+        <p class="es-text">Los clientes reservan solos. Tú solo revisas el dashboard y te concentras en cortar bien.</p>
+        <p class="en-text">Clients book on their own. You just check the dashboard and focus on cutting great.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRICING ─── -->
+<section id="precios">
+  <div class="container">
+    <div class="text-center fade-in">
+      <div class="section-tag es-text">Precios</div>
+      <div class="section-tag en-text">Pricing</div>
+      <h2 class="section-title es-text">Simple y sin sorpresas</h2>
+      <h2 class="section-title en-text">Simple and no surprises</h2>
+      <p class="section-sub center es-text">Un mes gratis para que lo pruebes sin riesgo. Cancela cuando quieras.</p>
+      <p class="section-sub center en-text">One free month to try it risk-free. Cancel anytime.</p>
+    </div>
+
+    <div class="pricing-grid fade-in">
+      <!-- FREE TRIAL -->
+      <div class="pricing-card">
+        <div class="pricing-name es-text">Prueba Gratuita</div>
+        <div class="pricing-name en-text">Free Trial</div>
+        <div class="pricing-price">$0 <span>/ <span class="es-text">1 mes</span><span class="en-text">1 month</span></span></div>
+        <p class="pricing-desc es-text">Para que lo pruebes con tu barbería real, sin tarjeta de crédito.</p>
+        <p class="pricing-desc en-text">Try it with your real barbershop, no credit card required.</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> <span class="es-text">Reservas ilimitadas</span><span class="en-text">Unlimited bookings</span></li>
+          <li><span class="check">✓</span> <span class="es-text">Hasta 3 barberos</span><span class="en-text">Up to 3 barbers</span></li>
+          <li><span class="check">✓</span> <span class="es-text">Perfil público</span><span class="en-text">Public profile</span></li>
+          <li><span class="check">✓</span> <span class="es-text">Confirmaciones</span><span class="en-text">Confirmations</span></li>
+          <li class="muted"><span class="cross">✗</span> <span class="es-text">Módulo de pagos</span><span class="en-text">Payment module</span></li>
+        </ul>
+        <a href="#contacto" class="btn-plan outline es-text">Empezar gratis</a>
+        <a href="#contacto" class="btn-plan outline en-text">Start free</a>
+      </div>
+
+      <!-- PLAN INICIO -->
+      <div class="pricing-card featured">
+        <div class="pricing-badge es-text">⭐ Más popular</div>
+        <div class="pricing-badge en-text">⭐ Most popular</div>
+        <div class="pricing-name">Plan Inicio</div>
+        <div class="pricing-price">$20 <span>/ <span class="es-text">mes</span><span class="en-text">month</span></span></div>
+        <p class="pricing-desc es-text">Todo lo que necesita una barbería organizada y profesional.</p>
+        <p class="pricing-desc en-text">Everything an organized and professional barbershop needs.</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> <span class="es-text">Todo del plan gratis</span><span class="en-text">Everything in free plan</span></li>
+          <li><span class="check">✓</span> <span class="es-text">Barberos ilimitados</span><span class="en-text">Unlimited barbers</span></li>
+          <li><span class="check">✓</span> <span class="es-text">Dashboard de métricas</span><span class="en-text">Metrics dashboard</span></li>
+          <li><span class="check">✓</span> <span class="es-text">Lista de espera</span><span class="en-text">Waitlist</span></li>
+          <li><span class="check">✓</span> <span class="es-text">Historial de clientes</span><span class="en-text">Client history</span></li>
+        </ul>
+        <a href="#contacto" class="btn-plan filled es-text">Activar ahora</a>
+        <a href="#contacto" class="btn-plan filled en-text">Activate now</a>
+      </div>
+    </div>
+
+    <!-- ADDON -->
+    <div class="addon-card fade-in">
+      <h3 class="es-text">➕ Módulo de Pagos — Add-on</h3>
+      <h3 class="en-text">➕ Payment Module — Add-on</h3>
+      <p class="es-text">Activa cobros de depósito por cita para eliminar cancelaciones de último minuto. Compatible con cualquier plan.</p>
+      <p class="en-text">Enable deposit charges per booking to eliminate last-minute cancellations. Compatible with any plan.</p>
+      <div class="addon-price">+$15 <span>/ <span class="es-text">mes</span><span class="en-text">month</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section class="testimonials">
+  <div class="container">
+    <div class="text-center fade-in">
+      <div class="section-tag es-text">Testimonios</div>
+      <div class="section-tag en-text">Testimonials</div>
+      <h2 class="section-title es-text">Barberías que ya cambiaron</h2>
+      <h2 class="section-title en-text">Barbershops that already changed</h2>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testimonial-card fade-in">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text es-text">"Antes perdía 3–4 citas por semana sin aviso. Desde que uso iBarber, casi no tengo no-shows. El sistema de confirmación hace magia."</p>
+        <p class="testimonial-text en-text">"Before I was losing 3–4 appointments a week with no notice. Since using iBarber, I barely have no-shows. The confirmation system works like magic."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">💈</div>
+          <div>
+            <div class="testimonial-name">Carlos M.</div>
+            <div class="testimonial-role es-text">Dueño — Barbería Elite, Santo Domingo</div>
+            <div class="testimonial-role en-text">Owner — Barbería Elite, Santo Domingo</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card fade-in">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text es-text">"Mis clientes se sorprendieron cuando les mandé el enlace de reserva. Ahora no tengo que estar pendiente del teléfono. El negocio se gestiona solo."</p>
+        <p class="testimonial-text en-text">"My clients were amazed when I sent them the booking link. Now I don't have to be glued to my phone. The business manages itself."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">✂️</div>
+          <div>
+            <div class="testimonial-name">Miguel R.</div>
+            <div class="testimonial-role es-text">Dueño — The Fade Room, Santiago</div>
+            <div class="testimonial-role en-text">Owner — The Fade Room, Santiago</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card fade-in">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text es-text">"Lo que más valoro es el dashboard. Sé exactamente cuánto generé cada semana, qué barbero lleva más citas y dónde están los huecos."</p>
+        <p class="testimonial-text en-text">"What I value most is the dashboard. I know exactly how much I generated each week, which barber has the most bookings, and where the gaps are."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">👑</div>
+          <div>
+            <div class="testimonial-name">Andrés V.</div>
+            <div class="testimonial-role es-text">Dueño — Kings Cut, Punta Cana</div>
+            <div class="testimonial-role en-text">Owner — Kings Cut, Punta Cana</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── LEAD FORM ─── -->
+<section class="lead-form-section" id="contacto">
+  <div class="container">
+    <div class="text-center fade-in">
+      <div class="section-tag es-text">Empieza hoy</div>
+      <div class="section-tag en-text">Get started today</div>
+      <h2 class="section-title es-text">1 mes gratis. Sin tarjeta.<br/>Sin compromiso.</h2>
+      <h2 class="section-title en-text">1 month free. No card.<br/>No commitment.</h2>
+    </div>
+
+    <div class="form-wrapper fade-in">
+      <div id="form-content">
+        <div class="form-header">
+          <h2 class="es-text">Reserva tu acceso gratuito</h2>
+          <h2 class="en-text">Reserve your free access</h2>
+          <p class="es-text">Completa el formulario y te contactamos en menos de 24h para activar tu cuenta.</p>
+          <p class="en-text">Complete the form and we'll contact you within 24h to activate your account.</p>
+        </div>
+
+        <form id="lead-form" action="https://formsubmit.co/mvogsrl@gmail.com" method="POST">
+          <!-- FormSubmit.co config -->
+          <input type="hidden" name="_subject" value="🔔 Nuevo lead iBarber — Prueba gratuita" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_autoresponse" value="Hola, hemos recibido tu solicitud para iBarber. Te contactaremos en menos de 24h para activar tu cuenta gratuita. — Equipo iBarber" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="es-text">Tu nombre *</label>
+              <label class="en-text">Your name *</label>
+              <input type="text" name="Nombre" placeholder="Ej. Carlos Méndez" required />
+            </div>
+            <div class="form-group">
+              <label class="es-text">Nombre de tu barbería *</label>
+              <label class="en-text">Your barbershop name *</label>
+              <input type="text" name="Barbería" placeholder="Ej. Barbería Elite" required />
+            </div>
+            <div class="form-group">
+              <label class="es-text">WhatsApp / Teléfono *</label>
+              <label class="en-text">WhatsApp / Phone *</label>
+              <input type="tel" name="Teléfono" placeholder="+1 809 000 0000" required />
+            </div>
+            <div class="form-group">
+              <label class="es-text">País</label>
+              <label class="en-text">Country</label>
+              <select name="País">
+                <option value="República Dominicana">República Dominicana</option>
+                <option value="México">México</option>
+                <option value="Colombia">Colombia</option>
+                <option value="Venezuela">Venezuela</option>
+                <option value="España">España</option>
+                <option value="Puerto Rico">Puerto Rico</option>
+                <option value="Philippines">Philippines</option>
+                <option value="Otro">Otro / Other</option>
+              </select>
+            </div>
+            <div class="form-group form-full">
+              <label class="es-text">¿Cuántos barberos tiene tu local?</label>
+              <label class="en-text">How many barbers does your shop have?</label>
+              <select name="Barberos">
+                <option value="1">1 barbero (solo)</option>
+                <option value="2-3">2-3 barberos</option>
+                <option value="4-5">4-5 barberos</option>
+                <option value="6+">6 o más</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="form-submit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+            <span class="es-text">Quiero mi mes gratis →</span>
+            <span class="en-text">I want my free month →</span>
+          </button>
+          <p class="form-note es-text">🔒 Tu información es privada. No spam, nunca.</p>
+          <p class="form-note en-text">🔒 Your info is private. No spam, ever.</p>
+        </form>
+      </div>
+
+      <div class="form-success" id="form-success">
+        <div class="form-success-icon">🎉</div>
+        <h3 class="es-text">¡Solicitud enviada!</h3>
+        <h3 class="en-text">Request sent!</h3>
+        <p class="es-text">Te contactamos en menos de 24 horas vía WhatsApp para activar tu cuenta gratuita.</p>
+        <p class="en-text">We'll contact you within 24 hours via WhatsApp to activate your free account.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+        </div>
+        <span class="logo-text">iBarber</span>
+      </a>
+      <p class="es-text" style="margin-top:8px;font-size:13px;">Software de gestión para barberías profesionales.</p>
+      <p class="en-text" style="margin-top:8px;font-size:13px;">Management software for professional barbershops.</p>
+    </div>
+    <div class="footer-links">
+      <a href="#funciones" class="es-text">Funciones</a>
+      <a href="#funciones" class="en-text">Features</a>
+      <a href="#precios" class="es-text">Precios</a>
+      <a href="#precios" class="en-text">Pricing</a>
+      <a href="#contacto" class="es-text">Contacto</a>
+      <a href="#contacto" class="en-text">Contact</a>
+      <a href="https://ibarber-rd.vercel.app" target="_blank">App →</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="es-text">© 2026 iBarber · Desarrollado por <strong style="color:rgba(255,255,255,0.6)">MVOG SRL</strong> · República Dominicana</span>
+    <span class="en-text">© 2026 iBarber · Developed by <strong style="color:rgba(255,255,255,0.6)">MVOG SRL</strong> · Dominican Republic</span>
+  </div>
+</footer>
+
+<script>
+  // ─── LANG TOGGLE ───
+  function setLang(lang) {
+    document.body.className = 'lang-' + lang;
+    document.getElementById('btn-es').className = 'lang-btn' + (lang === 'es' ? ' active' : '');
+    document.getElementById('btn-en').className = 'lang-btn' + (lang === 'en' ? ' active' : '');
+    document.documentElement.lang = lang === 'es' ? 'es' : 'en';
+  }
+
+  // ─── NAV TOGGLE ───
+  function toggleMenu() {
+    const nav = document.getElementById('nav-links');
+    nav.classList.toggle('open');
+  }
+
+// ─── FADE IN ON SCROLL ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) {
+        el.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
